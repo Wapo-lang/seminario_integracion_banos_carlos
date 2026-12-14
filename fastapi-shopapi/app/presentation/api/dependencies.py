@@ -7,6 +7,16 @@ from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.application.use_cases.categories.create_category import CreateCategoryUseCase
+from app.application.use_cases.categories.delete_category import DeleteCategoryUseCase
+from app.application.use_cases.categories.get_category import GetCategoryUseCase
+from app.application.use_cases.categories.get_category_stats import GetCategoryStatsUseCase
+from app.application.use_cases.categories.list_categories import ListCategoriesUseCase
+from app.application.use_cases.categories.list_category_products import (
+    ListCategoryProductsUseCase,
+)
+from app.application.use_cases.categories.replace_category import ReplaceCategoryUseCase
+from app.application.use_cases.categories.update_category import UpdateCategoryUseCase
 from app.application.use_cases.auth.login import LoginUseCase
 from app.application.use_cases.auth.logout import LogoutUseCase
 from app.application.use_cases.auth.refresh_token import RefreshTokenUseCase
@@ -15,6 +25,8 @@ from app.application.use_cases.auth.resolve_current_user import ResolveCurrentUs
 from app.application.use_cases.auth.verify_token import VerifyTokenUseCase
 from app.domain.entities.user import User
 from app.domain.exceptions import PermissionDeniedError
+from app.domain.repositories.category_repository import CategoryRepository
+from app.domain.repositories.product_repository import ProductRepository
 from app.domain.repositories.token_blacklist_repository import TokenBlacklistRepository
 from app.domain.repositories.user_repository import UserRepository
 from app.domain.services.password_hasher import PasswordHasher
@@ -23,6 +35,10 @@ from app.infrastructure.db.database import get_db
 from app.infrastructure.persistence.token_blacklist_repository_impl import (
     SqlAlchemyTokenBlacklistRepository,
 )
+from app.infrastructure.persistence.category_repository_impl import (
+    SqlAlchemyCategoryRepository,
+)
+from app.infrastructure.persistence.product_repository_impl import SqlAlchemyProductRepository
 from app.infrastructure.persistence.user_repository_impl import SqlAlchemyUserRepository
 from app.infrastructure.security.bcrypt_password_hasher import BcryptPasswordHasher
 from app.infrastructure.security.jose_token_service import JoseTokenService
@@ -65,6 +81,14 @@ def get_user_repository(db: Session = Depends(get_db)) -> UserRepository:
 
 def get_token_blacklist_repository(db: Session = Depends(get_db)) -> TokenBlacklistRepository:
     return SqlAlchemyTokenBlacklistRepository(db)
+
+
+def get_category_repository(db: Session = Depends(get_db)) -> CategoryRepository:
+    return SqlAlchemyCategoryRepository(db)
+
+
+def get_product_repository(db: Session = Depends(get_db)) -> ProductRepository:
+    return SqlAlchemyProductRepository(db)
 
 
 # ── Casos de uso ────────────────────────────────────────────────────────
@@ -113,6 +137,60 @@ def get_logout_use_case(
     tokens: TokenService = Depends(get_token_service),
 ) -> LogoutUseCase:
     return LogoutUseCase(blacklist, tokens)
+
+
+def get_create_category_use_case(
+    categories: CategoryRepository = Depends(get_category_repository),
+) -> CreateCategoryUseCase:
+    return CreateCategoryUseCase(categories)
+
+
+def get_delete_category_use_case(
+    categories: CategoryRepository = Depends(get_category_repository),
+) -> DeleteCategoryUseCase:
+    return DeleteCategoryUseCase(categories)
+
+
+def get_get_category_use_case(
+    categories: CategoryRepository = Depends(get_category_repository),
+    products: ProductRepository = Depends(get_product_repository),
+) -> GetCategoryUseCase:
+    return GetCategoryUseCase(categories, products)
+
+
+def get_category_stats_use_case(
+    categories: CategoryRepository = Depends(get_category_repository),
+    products: ProductRepository = Depends(get_product_repository),
+) -> GetCategoryStatsUseCase:
+    return GetCategoryStatsUseCase(categories, products)
+
+
+def get_list_categories_use_case(
+    categories: CategoryRepository = Depends(get_category_repository),
+    products: ProductRepository = Depends(get_product_repository),
+) -> ListCategoriesUseCase:
+    return ListCategoriesUseCase(categories, products)
+
+
+def get_list_category_products_use_case(
+    categories: CategoryRepository = Depends(get_category_repository),
+    products: ProductRepository = Depends(get_product_repository),
+) -> ListCategoryProductsUseCase:
+    return ListCategoryProductsUseCase(categories, products)
+
+
+def get_replace_category_use_case(
+    categories: CategoryRepository = Depends(get_category_repository),
+    products: ProductRepository = Depends(get_product_repository),
+) -> ReplaceCategoryUseCase:
+    return ReplaceCategoryUseCase(categories, products)
+
+
+def get_update_category_use_case(
+    categories: CategoryRepository = Depends(get_category_repository),
+    products: ProductRepository = Depends(get_product_repository),
+) -> UpdateCategoryUseCase:
+    return UpdateCategoryUseCase(categories, products)
 
 
 # ── Dependencias de autenticación/autorización HTTP ────────────────────────

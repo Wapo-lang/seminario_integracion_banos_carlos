@@ -20,8 +20,6 @@ from app.presentation.api.dependencies import (
     get_verify_token_use_case,
 )
 from app.presentation.api.schemas.auth import (
-    PasswordResetConfirmIn,
-    PasswordResetRequestIn,
     LoginIn,
     LogoutIn,
     RegisterIn,
@@ -29,6 +27,10 @@ from app.presentation.api.schemas.auth import (
     TokenRefreshOut,
     TokenResponse,
     TokenVerifyIn,
+)
+from app.presentation.api.schemas.password_reset import (
+    PasswordResetConfirmIn,
+    PasswordResetRequestIn,
 )
 from app.presentation.api.schemas.user import UserOut
 
