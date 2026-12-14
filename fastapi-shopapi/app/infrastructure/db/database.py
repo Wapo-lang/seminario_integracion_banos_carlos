@@ -17,6 +17,12 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 class Base(DeclarativeBase):
     """Base declarativa de SQLAlchemy — detalle de infraestructura (Frameworks & Drivers)."""
 
+def  create_tables() -> None:
+    """Crea las tablas de la base de datos según los modelos definidos en el dominio."""
+    from app.infrastructure.db import models
+    
+    Base.metadata.create_all(bind=engine)
+
 
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
